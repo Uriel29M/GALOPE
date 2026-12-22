@@ -1604,7 +1604,6 @@ function openReader(item, options = {}) {
         <div class="reader-top-primary">
           <button class="small-btn" data-close-reader>← Voltar</button>
           <div class="reader-title">${escapeHTML(itemDisplayTitle(item))}</div>
-          <button class="small-btn" data-reader-home>Início</button>
         </div>
         <div class="reader-top-reading">
           ${showModeSelector ? `
@@ -1622,11 +1621,9 @@ function openReader(item, options = {}) {
           ${showModeSelector ? `<button class="small-btn" data-toggle-cover>${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
           <button class="small-btn" data-toggle-grayscale>${readerGrayscale ? 'Cor normal' : 'Preto e branco'}</button>
           <button class="small-btn" data-reader-zoom>Zoom</button>
-          ${state.session && !item.local ? `<button class="small-btn" data-toggle-read>${savedProgress?.completed ? 'Desmarcar como lida' : 'Marcar como lida'}</button>` : ''}
         </div>
         <div class="reader-top-actions">
           ${!state.session?.offline ? readerCustomLinksMarkup(item) : ""}
-          ${state.profile?.plan === "admin" && !state.session?.offline ? `<button class="small-btn" data-open-external>Ver arquivo</button>` : ''}
         </div>
       </div>
       <div class="reader-body" id="reader-body"></div>
