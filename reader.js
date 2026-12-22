@@ -1373,7 +1373,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
                 const timer = setTimeout(() => {
                   candidate.src = "";
                   finish(reject, new Error("Tempo esgotado ao carregar página " + n));
-                }, 5000);
+                }, 30000);
                 candidate.decoding = "async";
                 candidate.onload = () => finish(resolve, candidate);
                 candidate.onerror = () => finish(reject, new Error("Falha ao carregar página " + n));
@@ -1504,7 +1504,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
       overlay._telegramPagesScrollCleanup = () => container.removeEventListener("scroll", update);
     };
     const draw = () => state.readingMode === "continuous-scroll" ? drawScroll() : state.readingMode === "double-page" ? void drawDouble() : void drawSingle();
-    preloadAllInBackground();
+    // preloadAllInBackground desativado no beta: nao saturar a conexao
     const selector = $("#reading-mode-select", overlay);
     if (selector) { selector.disabled = false; selector.addEventListener("change", event => { setReadingMode(event.target.value); draw(); }); }
     draw();
