@@ -1141,24 +1141,7 @@ async function syncReaderAuthState(client) {
     readerProfileLoadedFor = userId;
   }
 }
-async function ensureSupabaseClient() {
-  if (!sb) {
-    if (!window.supabase?.createClient) {
-      await loadBancaScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
-    }
-    if (!window.BANCA_SUPABASE_URL || !window.BANCA_SUPABASE_KEY) {
-      await loadBancaScript("js/supabase.js");
-    }
-    if (!window.supabase?.createClient || !window.BANCA_SUPABASE_URL || !window.BANCA_SUPABASE_KEY) {
-      throw new Error("Não foi possível conectar ao catálogo da Banca Digital.");
-    }
-    sb = window.supabase.createClient(window.BANCA_SUPABASE_URL, window.BANCA_SUPABASE_KEY, {
-      auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true}
-    });
-  }
-  await syncReaderAuthState(sb);
-  return sb;
-}
+async function ensureSupabaseClient() { throw new Error("Contas desativadas nesta leitura beta."); }
 function parseBancaEditionId(value) {
   const raw = String(value || "").trim();
   if (!raw) throw new Error("Cole o link de uma edição da Banca Digital.");
