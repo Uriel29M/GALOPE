@@ -1602,7 +1602,6 @@ function openReader(item, options = {}) {
     overlay.innerHTML = `
       <div class="reader-top">
         <div class="reader-top-primary">
-          <button class="small-btn" data-close-reader>← Voltar</button>
           <div class="reader-title">${escapeHTML(itemDisplayTitle(item))}</div>
         </div>
         <div class="reader-top-reading">
