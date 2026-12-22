@@ -76,13 +76,7 @@ function getReaderSpreadPages(totalPages, spread, skipCover) {
 function getReaderSpreadIndexes(totalPages, spread, skipCover) {
   return getReaderSpreadPages(totalPages, spread, skipCover).map(page => page - 1);
 }
-function readerEndPageImage() {
-  const image = document.createElement("img");
-  image.className = "reader-image";
-  image.alt = "Página final";
-  image.src = READER_END_PAGE_URL;
-  return image;
-}
+function readerEndPageImage() { return document.createElement("span"); }
 function isTelegramMediaUrl(url) {
   try {
     const u = new URL(url);
@@ -1477,8 +1471,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
       try {
         for (const n of nums) {
           const wrapper = document.createElement("div"); wrapper.className = "double-page";
-          if (n === total) wrapper.appendChild(readerEndPageImage());
-          else { const loaded = await load(n); if (current !== token) return; const img = document.createElement("img"); img.className = "reader-image"; img.alt = "Página " + n; img.src = loaded.src; wrapper.appendChild(img); warm(n); }
+          { const loaded = await load(n); if (current !== token) return; const img = document.createElement("img"); img.className = "reader-image"; img.alt = "Página " + n; img.src = loaded.src; wrapper.appendChild(img); warm(n); }
           spread.appendChild(wrapper);
         }
       } catch { if (current === token) body.innerHTML = '<div class="empty" style="margin:auto">Não foi possível carregar as páginas do Telegram.</div>'; return; }
@@ -1495,8 +1488,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
       const els = [];
       for (let n = first; n <= total; n++) {
         const wrapper = document.createElement("div"); wrapper.className = "image-page-wrapper"; wrapper.dataset.pageNum = String(n);
-        if (n === total) wrapper.appendChild(readerEndPageImage());
-        else { const img = document.createElement("img"); img.className = "reader-image"; img.alt = "Página " + n; img.loading = "lazy"; img.decoding = "async"; img.src = window.BancaTelegramPages.imageUrl(item.id, n); wrapper.appendChild(img); }
+        { const img = document.createElement("img"); img.className = "reader-image"; img.alt = "Página " + n; img.decoding = "async"; img.src = (window.__SELO_PAGES__||[])[n-1] || window.BancaTelegramPages.imageUrl(item.id, n); wrapper.appendChild(img); }
         container.appendChild(wrapper); els.push(wrapper);
       }
       body.replaceChildren(container);
