@@ -907,7 +907,7 @@ async function parseEditionPayload() {
   if (params.has("title")) edition.title = params.get("title");
   if (params.has("format")) edition.format = params.get("format");
   if (params.has("pages")) edition.pages = decode(params.get("pages"));
-  if (!edition.pages && !edition.sourceUrl && !edition.fileUrl) edition = Object.assign({"id": "selo-galope-imortal-beta", "title": "Selo do Galope Imortal", "pages": ["https://uriel29m.github.io/GALOPE/00%20Capa%20NoTxT.jpg", "https://uriel29m.github.io/GALOPE/01%20Poster%20Abacaxi.jpg", "https://uriel29m.github.io/GALOPE/02%20Quarta%20capa%20Dimas.jpg", "https://uriel29m.github.io/GALOPE/03%20Poster%20Jorge.jpg", "https://uriel29m.github.io/GALOPE/04%20Poster%20Jhoa.jpg", "https://uriel29m.github.io/GALOPE/05%20Palavras%20na%20areia.jpg", "https://uriel29m.github.io/GALOPE/06%20Poster%20Suyama.jpg", "https://uriel29m.github.io/GALOPE/07%20Pg1.jpg", "https://uriel29m.github.io/GALOPE/08%20pg2.jpg", "https://uriel29m.github.io/GALOPE/09%20pg3.jpg", "https://uriel29m.github.io/GALOPE/10%20pg4.jpg", "https://uriel29m.github.io/GALOPE/11%20pg5.jpg", "https://uriel29m.github.io/GALOPE/12%20pg6.jpg", "https://uriel29m.github.io/GALOPE/13%20pg7.jpg", "https://uriel29m.github.io/GALOPE/14%20pg8.jpg", "https://uriel29m.github.io/GALOPE/15%20pg9.jpg", "https://uriel29m.github.io/GALOPE/16%20pg10.jpg", "https://uriel29m.github.io/GALOPE/17%20pg11.jpg", "https://uriel29m.github.io/GALOPE/18%20pg12.jpg", "https://uriel29m.github.io/GALOPE/19%20pg13.jpg", "https://uriel29m.github.io/GALOPE/20%20pg14.jpg", "https://uriel29m.github.io/GALOPE/21%20pg15.jpg", "https://uriel29m.github.io/GALOPE/22%20pg16.jpg", "https://uriel29m.github.io/GALOPE/23%20pg17.jpg", "https://uriel29m.github.io/GALOPE/24%20pg18.jpg", "https://uriel29m.github.io/GALOPE/25%20pg19.jpg", "https://uriel29m.github.io/GALOPE/26%20pg20.jpg", "https://uriel29m.github.io/GALOPE/27%20creditos%20kisa.jpg", "https://uriel29m.github.io/GALOPE/28%20pagina%20extra%20Suyama%20-%20EM%20BREVE%20%282%29.jpg", "https://uriel29m.github.io/GALOPE/89%20Capa%20Variante%20Adam.jpg", "https://uriel29m.github.io/GALOPE/90%20sobre%20Casco.jpg", "https://uriel29m.github.io/GALOPE/91%20sobre%20Casulo.jpg", "https://uriel29m.github.io/GALOPE/92%20sobre%20Fera.jpg", "https://uriel29m.github.io/GALOPE/93%20Poster%20Mateus.jpg", "https://uriel29m.github.io/GALOPE/94%20cria%C3%A7%C3%A3o.jpg", "https://uriel29m.github.io/GALOPE/95%20Poster%20Suyama.jpg", "https://uriel29m.github.io/GALOPE/96%20-%20creditos%20finais.jpg", "https://uriel29m.github.io/GALOPE/97%20Capa%20Felipe.jpg", "https://uriel29m.github.io/GALOPE/98%20Poster%20Jorge.jpg", "https://uriel29m.github.io/GALOPE/99%20Quarta%20Capa%20Dimas.jpg"], "format": "telegram-pages"}, edition);
+  if (!edition.pages && !edition.sourceUrl && !edition.fileUrl) edition = Object.assign({"id": "selo-galope-imortal-beta", "title": "Selo do Galope Imortal", "pages": ["https://uriel29m.github.io/GALOPE/paginas/01.webp", "https://uriel29m.github.io/GALOPE/paginas/02.webp", "https://uriel29m.github.io/GALOPE/paginas/03.webp", "https://uriel29m.github.io/GALOPE/paginas/04.webp", "https://uriel29m.github.io/GALOPE/paginas/05.webp", "https://uriel29m.github.io/GALOPE/paginas/06.webp", "https://uriel29m.github.io/GALOPE/paginas/07.webp", "https://uriel29m.github.io/GALOPE/paginas/08.webp", "https://uriel29m.github.io/GALOPE/paginas/09.webp", "https://uriel29m.github.io/GALOPE/paginas/10.webp", "https://uriel29m.github.io/GALOPE/paginas/11.webp", "https://uriel29m.github.io/GALOPE/paginas/12.webp", "https://uriel29m.github.io/GALOPE/paginas/13.webp", "https://uriel29m.github.io/GALOPE/paginas/14.webp", "https://uriel29m.github.io/GALOPE/paginas/15.webp", "https://uriel29m.github.io/GALOPE/paginas/16.webp", "https://uriel29m.github.io/GALOPE/paginas/17.webp", "https://uriel29m.github.io/GALOPE/paginas/18.webp", "https://uriel29m.github.io/GALOPE/paginas/19.webp", "https://uriel29m.github.io/GALOPE/paginas/20.webp", "https://uriel29m.github.io/GALOPE/paginas/21.webp", "https://uriel29m.github.io/GALOPE/paginas/22.webp", "https://uriel29m.github.io/GALOPE/paginas/23.webp", "https://uriel29m.github.io/GALOPE/paginas/24.webp", "https://uriel29m.github.io/GALOPE/paginas/25.webp", "https://uriel29m.github.io/GALOPE/paginas/26.webp", "https://uriel29m.github.io/GALOPE/paginas/27.webp", "https://uriel29m.github.io/GALOPE/paginas/28.webp", "https://uriel29m.github.io/GALOPE/paginas/29.webp", "https://uriel29m.github.io/GALOPE/paginas/30.webp", "https://uriel29m.github.io/GALOPE/paginas/31.webp", "https://uriel29m.github.io/GALOPE/paginas/32.webp", "https://uriel29m.github.io/GALOPE/paginas/33.webp", "https://uriel29m.github.io/GALOPE/paginas/34.webp", "https://uriel29m.github.io/GALOPE/paginas/35.webp", "https://uriel29m.github.io/GALOPE/paginas/36.webp", "https://uriel29m.github.io/GALOPE/paginas/37.webp", "https://uriel29m.github.io/GALOPE/paginas/38.webp", "https://uriel29m.github.io/GALOPE/paginas/39.webp", "https://uriel29m.github.io/GALOPE/paginas/40.webp"], "format": "telegram-pages"}, edition);
   return edition;
 }
 function usableTelegramImageUrl(value) {
@@ -1342,10 +1342,23 @@ async function bootStandaloneReader() {
 }
 
 
+
+const __seloChunks={};
+function __seloEnsurePage(n){
+  const c=Math.floor((n-1)/5)+1;
+  if(window.__SELO_PAGES__&&window.__SELO_PAGES__[n-1]) return Promise.resolve();
+  if(!__seloChunks[c]) __seloChunks[c]=new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='./dados/dados'+c+'.js';
+    sc.onload=resolve; sc.onerror=reject;
+    document.head.appendChild(sc);
+  });
+  return __seloChunks[c];
+}
 async function renderTelegramPagesReader(item, body, controls, overlay, skipCover = false, resumePage = 1, onPageChange = () => {}) {
     const pages = Array.isArray(item.telegramPages) ? item.telegramPages : [];
     if (!pages.length || !window.BancaTelegramPages?.imageUrl) throw new Error("Esta edição não possui páginas JPEG válidas no Telegram.");
-    const total = pages.length + 1;
+    const total = pages.length;
     const first = skipCover && pages.length > 1 ? 2 : 1;
     let page = Math.max(first, Math.min(Number(resumePage) || first, total));
     let token = 0;
@@ -1377,7 +1390,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
                 candidate.decoding = "async";
                 candidate.onload = () => finish(resolve, candidate);
                 candidate.onerror = () => finish(reject, new Error("Falha ao carregar página " + n));
-                candidate.src = window.BancaTelegramPages.imageUrl(item.id, n);
+                __seloEnsurePage(n).then(()=>{candidate.src=(window.__SELO_PAGES__||[])[n-1]||window.BancaTelegramPages.imageUrl(item.id, n);}).catch(()=>finish(reject,new Error("Falha ao carregar página "+n)));
               });
               cache.set(n, img);
               return img;
@@ -1429,10 +1442,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
       };
       showControls();
       onPageChange(item, page, total);
-      if (page === total) {
-        body.replaceChildren(readerEndPageImage());
-        return;
-      }
+      
       // Keep the controls live while the image loads; a slow request can't lock navigation.
       body.innerHTML = '<div class="empty" style="margin:auto">Carregando página ' + page + '…</div>';
       try {
