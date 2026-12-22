@@ -1679,7 +1679,7 @@ function openReader(item, options = {}) {
         grayscale: readerGrayscale
       });
     };
-    closeReaderButton.onclick = () => {
+    if (closeReaderButton) closeReaderButton.onclick = () => {
       cleanupReader();
       const returnTo = safeBancaReturnUrl(options.returnTo);
       if (returnTo) {
@@ -1710,9 +1710,9 @@ function openReader(item, options = {}) {
       if (currentRouteHistoryIndex() > 0) window.history.back();
       else navigate({ pagina: state.session?.offline ? "downloads" : "" }, true);
     };
-    readerHomeButton.onclick = () => {
+    if (readerHomeButton) readerHomeButton.onclick = () => {
       readerExitToHome = true;
-      closeReaderButton.click();
+      closeReaderButton?.click();
     };
     $("[data-like-item]", overlay)?.addEventListener("click", event => { event.preventDefault(); event.stopPropagation(); void toggleComicLike(item.id); });
     void refreshComicEngagement(item, overlay);
@@ -2237,14 +2237,14 @@ function openReader(item, options = {}) {
       overlay._readerNavigate?.(direction);
     };
     document.addEventListener("keydown", onReaderKeydown);
-    $("[data-close-reader]", overlay).addEventListener("click", () => document.removeEventListener("keydown", onReaderKeydown), { once: true });
+    $("[data-close-reader]", overlay)?.addEventListener("click", () => document.removeEventListener("keydown", onReaderKeydown), { once: true });
     attachComments(item, overlay);
     body.classList.toggle("reader-grayscale", readerGrayscale);
     const seriesObserver = new MutationObserver(() => appendSeriesNavigation(item, controls, overlay));
     overlay._seriesObserver = seriesObserver;
     seriesObserver.observe(controls, { childList: true });
     appendSeriesNavigation(item, controls, overlay);
-    $("[data-close-reader]", overlay).addEventListener("click", () => seriesObserver.disconnect(), { once: true });
+    $("[data-close-reader]", overlay)?.addEventListener("click", () => seriesObserver.disconnect(), { once: true });
 
     const directionButton = $("#reading-direction-btn", overlay);
     if (directionButton) {
