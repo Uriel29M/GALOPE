@@ -1,104 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Selo do Galope Imortal — Leitura Beta</title>
-<style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0a0a0a; color:#eee; font-family:Arial, Helvetica, sans-serif; min-height:100vh; }
-  #gate { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; text-align:center; }
-  #gate h1 { color:#f5c518; font-size:clamp(26px,6vw,44px); }
-  #gate p { color:#bbb; max-width:420px; }
-  #gate input { padding:14px 18px; font-size:18px; border-radius:10px; border:2px solid #f5c518; background:#161616; color:#fff; text-align:center; text-transform:uppercase; width:min(300px,85vw); }
-  #gate button { padding:14px 34px; font-size:18px; font-weight:bold; border:none; border-radius:10px; background:#f5c518; color:#000; cursor:pointer; }
-  #erro { color:#ff5a5a; min-height:20px; }
-  #reader { display:none; flex-direction:column; align-items:center; }
-  header { position:sticky; top:0; width:100%; background:rgba(10,10,10,.92); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; z-index:5; }
-  header b { color:#f5c518; }
-  #contador { color:#ccc; white-space:nowrap; }
-  #barra { width:100%; height:5px; background:#222; }
-  #progresso { height:100%; width:0; background:#f5c518; transition:width .25s; }
-  #pagina { max-width:min(920px,100vw); width:100%; height:auto; display:block; cursor:zoom-in; user-select:none; -webkit-user-drag:none; }
-  #pagina.zoom { max-width:none; width:160vw; cursor:zoom-out; }
-  nav { display:flex; gap:14px; padding:18px; }
-  nav button { padding:13px 26px; font-size:17px; font-weight:bold; border:none; border-radius:10px; background:#f5c518; color:#000; cursor:pointer; }
-  nav button:disabled { background:#333; color:#777; cursor:default; }
-  footer { color:#666; padding:0 16px 26px; text-align:center; font-size:14px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <title>Selo do Galope Imortal — Leitura Beta</title>
+  <meta name="description" content="Leitor de quadrinhos da Banca Digital.">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png?v=20261024">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<div id="gate">
-  <h1>Selo do Galope Imortal</h1>
-  <p>Leitura beta, só para convidados. Digite a senha para abrir a HQ.</p>
-  <input id="senha" type="password" placeholder="SENHA" autocomplete="off">
-  <button onclick="abrir()">LER A HQ</button>
-  <div id="erro"></div>
-</div>
-
-<div id="reader">
-  <header><b>Selo do Galope Imortal</b><span id="contador"></span></header>
-  <div id="barra"><div id="progresso"></div></div>
-  <img id="pagina" alt="Página da HQ">
-  <nav>
-    <button id="anterior" onclick="mudar(-1)">← Anterior</button>
-    <button id="proxima" onclick="mudar(1)">Próxima →</button>
-  </nav>
-  <footer>Use as setas do teclado, deslize na tela ou toque nas laterais da página. Toque no meio para ampliar.</footer>
-</div>
-
+<div id="beta-gate" style="position:fixed;inset:0;background:#050505;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#eee;font-family:Arial,sans-serif;text-align:center;padding:24px">
+<h1 style="color:#f5c518">Selo do Galope Imortal</h1>
+<p>Leitura beta, só para convidados. Digite a senha.</p>
+<input id="beta-senha" type="password" placeholder="SENHA" style="padding:14px;font-size:18px;border-radius:10px;border:2px solid #f5c518;background:#161616;color:#fff;text-align:center;text-transform:uppercase">
+<button id="beta-entrar" style="padding:14px 34px;font-size:18px;font-weight:bold;border:none;border-radius:10px;background:#f5c518;color:#000;cursor:pointer">LER A HQ</button>
+<div id="beta-erro" style="color:#ff5a5a"></div></div>
 <script>
-const TOTAL = 40;
-let atual = 1;
-const img = document.getElementById('pagina');
-
-const PAGINAS = ["00 Capa NoTxT.jpg", "01 Poster Abacaxi.jpg", "02 Quarta capa Dimas.jpg", "03 Poster Jorge.jpg", "04 Poster Jhoa.jpg", "05 Palavras na areia.jpg", "06 Poster Suyama.jpg", "07 Pg1.jpg", "08 pg2.jpg", "09 pg3.jpg", "10 pg4.jpg", "11 pg5.jpg", "12 pg6.jpg", "13 pg7.jpg", "14 pg8.jpg", "15 pg9.jpg", "16 pg10.jpg", "17 pg11.jpg", "18 pg12.jpg", "19 pg13.jpg", "20 pg14.jpg", "21 pg15.jpg", "22 pg16.jpg", "23 pg17.jpg", "24 pg18.jpg", "25 pg19.jpg", "26 pg20.jpg", "27 creditos kisa.jpg", "28 pagina extra Suyama - EM BREVE (2).jpg", "89 Capa Variante Adam.jpg", "90 sobre Casco.jpg", "91 sobre Casulo.jpg", "92 sobre Fera.jpg", "93 Poster Mateus.jpg", "94 criação.jpg", "95 Poster Suyama.jpg", "96 - creditos finais.jpg", "97 Capa Felipe.jpg", "98 Poster Jorge.jpg", "99 Quarta Capa Dimas.jpg"];
-function arquivo(n){ return encodeURI(PAGINAS[n-1]); }
-function mostrar(){
-  img.src = arquivo(atual);
-  img.classList.remove('zoom');
-  document.getElementById('contador').textContent = 'Página ' + atual + ' de ' + TOTAL;
-  document.getElementById('progresso').style.width = (atual/TOTAL*100) + '%';
-  document.getElementById('anterior').disabled = atual === 1;
-  document.getElementById('proxima').disabled = atual === TOTAL;
-  if (atual < TOTAL) { const p = new Image(); p.src = arquivo(atual+1); }
-  window.scrollTo({top:0});
-}
-function mudar(d){
-  const novo = atual + d;
-  if (novo >= 1 && novo <= TOTAL){ atual = novo; mostrar(); }
-}
-function abrir(){
-  const v = document.getElementById('senha').value.trim().toUpperCase();
-  if (v === 'SELO'){
-    document.getElementById('gate').style.display = 'none';
-    document.getElementById('reader').style.display = 'flex';
-    mostrar();
-  } else {
-    document.getElementById('erro').textContent = 'Senha incorreta.';
-  }
-}
-document.getElementById('senha').addEventListener('keydown', e => { if (e.key === 'Enter') abrir(); });
-document.addEventListener('keydown', e => {
-  if (document.getElementById('reader').style.display !== 'flex') return;
-  if (e.key === 'ArrowRight' || e.key === ' ') mudar(1);
-  if (e.key === 'ArrowLeft') mudar(-1);
-});
-let toqueX = null;
-img.addEventListener('touchstart', e => toqueX = e.touches[0].clientX, {passive:true});
-img.addEventListener('touchend', e => {
-  if (toqueX === null) return;
-  const dx = e.changedTouches[0].clientX - toqueX;
-  if (Math.abs(dx) > 60) mudar(dx < 0 ? 1 : -1);
-  toqueX = null;
-}, {passive:true});
-img.addEventListener('click', e => {
-  const r = img.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width;
-  if (x < 0.25) mudar(-1);
-  else if (x > 0.75) mudar(1);
-  else img.classList.toggle('zoom');
-});
+function betaAbrir(){var v=document.getElementById('beta-senha').value.trim().toUpperCase();
+if(v==='SELO'){document.getElementById('beta-gate').style.display='none';}
+else{document.getElementById('beta-erro').textContent='Senha incorreta.';}}
+document.getElementById('beta-entrar').addEventListener('click',betaAbrir);
+document.getElementById('beta-senha').addEventListener('keydown',function(e){if(e.key==='Enter')betaAbrir();});
 </script>
+
+  <section class="reader-overlay" id="reader-overlay" aria-label="Leitor de quadrinhos">
+    <div class="reader-top">
+      <div class="reader-top-primary">
+        <a class="small-btn" data-close-reader id="closeReader" href="#" style="display:none">← Voltar</a>
+        <div class="reader-title" id="editionTitle">Carregando edição…</div>
+        <a class="small-btn" data-reader-home id="readerHome" href="#" style="display:none">Início</a>
+      </div>
+      <div class="reader-top-reading">
+        <select class="small-btn" id="reading-mode-select" disabled aria-label="Modo de leitura">
+          <option value="single-page">Página por página</option>
+          <option value="double-page">Duas páginas</option>
+          <option value="continuous-scroll">Rolagem contínua</option>
+        </select>
+        <button class="small-btn" id="reading-direction-btn" type="button" hidden>↔ Ocidental</button>
+        <button class="small-btn" id="toggleCover" data-toggle-cover type="button" hidden>Ignorar capa</button>
+        <button class="small-btn" id="toggleGrayscale" data-toggle-grayscale type="button">Preto e branco</button>
+        <button class="small-btn" id="fitMode" data-reader-zoom type="button">Zoom</button>
+      </div>
+      <div class="reader-top-actions"></div>
+    </div>
+    <div id="reader-body" class="reader-body" aria-label="Páginas da edição"></div>
+    <div class="reader-bottom-controls">
+      <div class="reader-series-controls reader-series-prev" id="reader-series-prev"></div>
+      <div class="reader-controls" id="reader-controls">
+        <button id="previous" type="button" aria-label="Página anterior" disabled>‹</button>
+        <span id="pageCounter" class="reader-page">O primeiro carregamento costuma ser demorado.</span>
+        <button id="next" type="button" aria-label="Próxima página" disabled>›</button>
+      </div>
+      <div class="reader-series-controls reader-series-next" id="reader-series-next"></div>
+    </div>
+    <div class="reader-footer">
+      <span></span>
+      <div class="reader-footer-actions"><span id="editionMeta"></span></div>
+      <div class="reader-error" id="error" hidden></div>
+    </div>
+  </section>
+  <script src="./reader-deps.js"></script>
+  <script type="module" src="./reader.js"></script>
 </body>
 </html>
