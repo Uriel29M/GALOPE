@@ -47,21 +47,13 @@
   <footer>Use as setas do teclado, deslize na tela ou toque nas laterais da página. Toque no meio para ampliar.</footer>
 </div>
 
-<script src="dados1.js"></script>
-<script src="dados2.js"></script>
-<script src="dados3.js"></script>
-<script src="dados4.js"></script>
-<script src="dados5.js"></script>
-<script src="dados6.js"></script>
-<script src="dados7.js"></script>
-<script src="dados8.js"></script>
 <script>
 const TOTAL = 40;
 let atual = 1;
 const img = document.getElementById('pagina');
 
-const PAGINAS=[...P1,...P2,...P3,...P4,...P5,...P6,...P7,...P8];
-function arquivo(n){ return PAGINAS[n-1]; }
+const PAGINAS = ["00 Capa NoTxT.jpg", "01 Poster Abacaxi.jpg", "02 Quarta capa Dimas.jpg", "03 Poster Jorge.jpg", "04 Poster Jhoa.jpg", "05 Palavras na areia.jpg", "06 Poster Suyama.jpg", "07 Pg1.jpg", "08 pg2.jpg", "09 pg3.jpg", "10 pg4.jpg", "11 pg5.jpg", "12 pg6.jpg", "13 pg7.jpg", "14 pg8.jpg", "15 pg9.jpg", "16 pg10.jpg", "17 pg11.jpg", "18 pg12.jpg", "19 pg13.jpg", "20 pg14.jpg", "21 pg15.jpg", "22 pg16.jpg", "23 pg17.jpg", "24 pg18.jpg", "25 pg19.jpg", "26 pg20.jpg", "27 creditos kisa.jpg", "28 pagina extra Suyama - EM BREVE (2).jpg", "89 Capa Variante Adam.jpg", "90 sobre Casco.jpg", "91 sobre Casulo.jpg", "92 sobre Fera.jpg", "93 Poster Mateus.jpg", "94 criação.jpg", "95 Poster Suyama.jpg", "96 - creditos finais.jpg", "97 Capa Felipe.jpg", "98 Poster Jorge.jpg", "99 Quarta Capa Dimas.jpg"];
+function arquivo(n){ return encodeURI(PAGINAS[n-1]); }
 function mostrar(){
   img.src = arquivo(atual);
   img.classList.remove('zoom');
