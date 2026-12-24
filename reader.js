@@ -1442,8 +1442,10 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
     };
     const drawDouble = async () => {
       const current = ++token;
-      const start = page === total ? total : Math.max(first, page <= first + 1 ? first : (page % 2 ? page - 1 : page));
-      const nums = start === total ? [total] : [start, Math.min(start + 1, pages.length)];
+      // Pareamento a partir da primeira página exibida: incluir a capa
+      // pareia 1-2, 3-4...; ignorar pareia 2-3, 4-5... Sem duplicar.
+      const start = first + Math.floor((Math.max(first, Math.min(page, total)) - first) / 2) * 2;
+      const nums = [start, start + 1].filter(n => n <= total);
       const spread = document.createElement("div"); spread.className = "reader-double-page";
       try {
         for (const n of nums) {
