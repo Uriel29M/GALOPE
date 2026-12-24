@@ -1586,19 +1586,17 @@ function openReader(item, options = {}) {
         <div class="reader-top-reading">
           ${showModeSelector ? `
             <select class="small-btn" id="reading-mode-select" disabled>
-              <option value="single-page" ${state.readingMode === 'single-page' ? 'selected' : ''}>Página por página</option>
-              <option value="double-page" ${state.readingMode === 'double-page' ? 'selected' : ''}>
-                Duas páginas
-              </option>
-              <option value="continuous-scroll" ${state.readingMode === 'continuous-scroll' ? 'selected' : ''}>Rolagem contínua</option>
+              <option value="single-page" ${state.readingMode === 'single-page' ? 'selected' : ''}>1 página</option>
+              <option value="double-page" ${state.readingMode === 'double-page' ? 'selected' : ''}>2 páginas</option>
+              <option value="continuous-scroll" ${state.readingMode === 'continuous-scroll' ? 'selected' : ''}>Contínua</option>
             </select>
           ` : ''}
           <button class="small-btn" id="reading-direction-btn" style="display: ${showModeSelector && state.readingMode === 'double-page' ? 'inline-block' : 'none'};">
             ${state.readingDirection === 'eastern' ? '↔ Oriental' : '↔ Ocidental'}
           </button>
           ${showModeSelector ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
-          <button class="small-btn" data-toggle-grayscale aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor normal' : 'Preto e branco'}</button>
-          <button class="small-btn" data-reader-zoom>Zoom</button>
+          <button class="small-btn" data-toggle-grayscale aria-label="Preto e branco" title="Preto e branco" aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor' : 'P&B'}</button>
+          <button class="small-btn" data-reader-zoom aria-label="Zoom" title="Zoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
         </div>
         <div class="reader-top-actions">
           ${!state.session?.offline ? readerCustomLinksMarkup(item) : ""}
@@ -1723,7 +1721,7 @@ function openReader(item, options = {}) {
     $("[data-toggle-grayscale]", overlay)?.addEventListener("click", event => {
       readerGrayscale = !readerGrayscale;
       body.classList.toggle("reader-grayscale", readerGrayscale);
-      event.currentTarget.textContent = readerGrayscale ? "Cor normal" : "Preto e branco";
+      event.currentTarget.textContent = readerGrayscale ? "Cor" : "P&B";
       event.currentTarget.setAttribute("aria-pressed", String(readerGrayscale));
     });
     $$('[data-browse-character]', overlay).forEach(button => button.addEventListener("click", () => { overlay.remove(); openEntityPage("character", button.dataset.browseCharacter); }));
@@ -1933,7 +1931,7 @@ function openReader(item, options = {}) {
       body.style.setProperty("--reader-origin-x", origin.x);
       body.style.setProperty("--reader-origin-y", origin.y);
       body.classList.toggle("reader-gesture-zoom", readerZoom > 1);
-      readerZoomButton.textContent = readerZoom > 1 ? `Zoom ${Math.round(readerZoom * 100)}%` : "Zoom";
+      readerZoomButton.innerHTML = readerZoom > 1 ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg> ${Math.round(readerZoom * 100)}%` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>`;
     };
     const toggleReaderZoom = (origin = readerZoomOrigin) => {
       lastReaderZoomAt = Date.now();
