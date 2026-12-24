@@ -8,7 +8,7 @@ let sb = null;
 const READER_END_PAGE_URL = BANCADIGITAL_BASE + "assets/somosumabiblioteca.jpg";
 let state = {
   readingMode: localStorage.getItem("readingMode") || "single-page",
-  readingDirection: localStorage.getItem("readingDirection") || "western",
+  readingDirection: "western",
   recentlyOpenedIds: [],
   readerItemId: null,
   session: null,
@@ -71,7 +71,7 @@ function getReaderPages(totalPages, skipCover) {
 }
 function getReaderSpreadPages(totalPages, spread, skipCover) {
   const pages = getReaderPages(totalPages, skipCover).slice(spread * 2, spread * 2 + 2);
-  return state.readingDirection === "eastern" ? pages.reverse() : pages;
+  return pages;
 }
 function getReaderSpreadIndexes(totalPages, spread, skipCover) {
   return getReaderSpreadPages(totalPages, spread, skipCover).map(page => page - 1);
@@ -865,10 +865,6 @@ function setReadingMode(mode) {
   state.readingMode = mode;
   try {localStorage.setItem("readingMode", mode);} catch {}
 }
-function setReadingDirection(direction) {
-  state.readingDirection = direction;
-  try {localStorage.setItem("readingDirection", direction);} catch {}
-}
 async function reportFileFailure(item, message, options = {}) {
   console.error("Leitor:", item?.title || item?.id || "", message);
   if (!options.silent) toast(message);
@@ -1593,9 +1589,6 @@ function openReader(item, options = {}) {
               <option value="continuous-scroll" ${state.readingMode === 'continuous-scroll' ? 'selected' : ''}>Contínua</option>
             </select>
           ` : ''}
-          <button class="small-btn" id="reading-direction-btn" style="display: ${showModeSelector && state.readingMode === 'double-page' ? 'inline-block' : 'none'};">
-            ${state.readingDirection === 'eastern' ? '↔ Oriental' : '↔ Ocidental'}
-          </button>
           ${showModeSelector ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
           <button class="small-btn" data-toggle-grayscale aria-label="Preto e branco" title="Preto e branco" aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor' : 'P&B'}</button>
           <button class="small-btn" data-reader-zoom aria-label="Zoom" title="Zoom">Zoom</button>
@@ -2226,19 +2219,6 @@ function openReader(item, options = {}) {
     appendSeriesNavigation(item, controls, overlay);
     $("[data-close-reader]", overlay)?.addEventListener("click", () => seriesObserver.disconnect(), { once: true });
 
-    const directionButton = $("#reading-direction-btn", overlay);
-    if (directionButton) {
-      directionButton.onclick = () => {
-        const newDirection = state.readingDirection === "western" ? "eastern" : "western";
-        setReadingDirection(newDirection);
-        directionButton.textContent = newDirection === "eastern" ? "↔ Oriental" : "↔ Ocidental";
-
-        // If in double-page mode, re-render to apply the change
-        if (state.readingMode === "double-page") {
-          overlay._reopenReader?.({ skipCover });
-        }
-      };
-    }
 
 
     const startReader = async () => {

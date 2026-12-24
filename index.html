@@ -51,7 +51,7 @@
   @media (max-width:600px) {
     .reader-overlay .reader-top { height:auto; flex:0 0 auto; flex-wrap:wrap; padding:8px 6px; gap:6px; }
     .reader-overlay .reader-title { font-size:14px; flex:1 1 100%; }
-    /* Todos os 5 controles lado a lado, numa linha só, sem cortar texto */
+    /* Todos os controles lado a lado, numa linha só, sem cortar texto */
     .reader-overlay .reader-top-reading {
       margin-left:0; width:100%; flex-wrap:nowrap !important; gap:4px; justify-content:stretch; }
     .reader-overlay .reader-top-reading .small-btn,
@@ -60,7 +60,6 @@
       font-size:min(11px, 2.75vw); letter-spacing:-.2px;
       white-space:nowrap; text-align:center; }
     .reader-overlay .reader-top-reading #reading-mode-select { flex:1 1 0; }
-    .reader-overlay .reader-top-reading #reading-direction-btn { flex:.85 1 0; }
     .reader-overlay .reader-top-reading [data-toggle-cover] { flex:.95 1 0; }
     .reader-overlay .reader-top-reading [data-toggle-grayscale] { flex:.45 1 0; }
     .reader-overlay .reader-top-reading [data-reader-zoom] { flex:.65 1 0; }
@@ -120,7 +119,6 @@
           <option value="double-page">2 páginas</option>
           <option value="continuous-scroll">Contínua</option>
         </select>
-        <button class="small-btn" id="reading-direction-btn" type="button" hidden>↔ Ocidental</button>
         <button class="small-btn" id="toggleCover" data-toggle-cover type="button" hidden>Ignorar capa</button>
         <button class="small-btn" id="toggleGrayscale" data-toggle-grayscale type="button" aria-label="Preto e branco" title="Preto e branco">P&B</button>
         <button class="small-btn" id="fitMode" data-reader-zoom type="button" aria-label="Zoom" title="Zoom">Zoom</button>
@@ -259,7 +257,7 @@ async function abrirLeitorBeta(d) {
     s.onload = resolve; s.onerror = reject;
     document.head.appendChild(s);
   });
-  await import("./reader.js?v=digital5");
+  await import("./reader.js?v=digital6");
   gate.style.display = "none";
 }
 </script>
