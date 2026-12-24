@@ -59,11 +59,11 @@
       flex:1 1 0; min-width:0; margin:0; padding:7px 2px;
       font-size:min(11px, 2.75vw); letter-spacing:-.2px;
       white-space:nowrap; text-align:center; }
-    .reader-overlay .reader-top-reading #reading-mode-select { flex:1.1 1 0; }
-    .reader-overlay .reader-top-reading #reading-direction-btn { flex:.95 1 0; }
-    .reader-overlay .reader-top-reading [data-toggle-cover] { flex:1.05 1 0; }
+    .reader-overlay .reader-top-reading #reading-mode-select { flex:1 1 0; }
+    .reader-overlay .reader-top-reading #reading-direction-btn { flex:.85 1 0; }
+    .reader-overlay .reader-top-reading [data-toggle-cover] { flex:.95 1 0; }
     .reader-overlay .reader-top-reading [data-toggle-grayscale] { flex:.45 1 0; }
-    .reader-overlay .reader-top-reading [data-reader-zoom] { flex:.4 1 0; }
+    .reader-overlay .reader-top-reading [data-reader-zoom] { flex:.65 1 0; }
     .reader-overlay .reader-controls button { width:48px; min-width:48px; height:38px; }
   }
 </style>
@@ -123,7 +123,7 @@
         <button class="small-btn" id="reading-direction-btn" type="button" hidden>↔ Ocidental</button>
         <button class="small-btn" id="toggleCover" data-toggle-cover type="button" hidden>Ignorar capa</button>
         <button class="small-btn" id="toggleGrayscale" data-toggle-grayscale type="button" aria-label="Preto e branco" title="Preto e branco">P&B</button>
-        <button class="small-btn" id="fitMode" data-reader-zoom type="button" aria-label="Zoom" title="Zoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
+        <button class="small-btn" id="fitMode" data-reader-zoom type="button" aria-label="Zoom" title="Zoom">Zoom</button>
       </div>
       <div class="reader-top-actions"></div>
     </div>

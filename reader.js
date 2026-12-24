@@ -1596,7 +1596,7 @@ function openReader(item, options = {}) {
           </button>
           ${showModeSelector ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
           <button class="small-btn" data-toggle-grayscale aria-label="Preto e branco" title="Preto e branco" aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor' : 'P&B'}</button>
-          <button class="small-btn" data-reader-zoom aria-label="Zoom" title="Zoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>
+          <button class="small-btn" data-reader-zoom aria-label="Zoom" title="Zoom">Zoom</button>
         </div>
         <div class="reader-top-actions">
           ${!state.session?.offline ? readerCustomLinksMarkup(item) : ""}
@@ -1931,7 +1931,7 @@ function openReader(item, options = {}) {
       body.style.setProperty("--reader-origin-x", origin.x);
       body.style.setProperty("--reader-origin-y", origin.y);
       body.classList.toggle("reader-gesture-zoom", readerZoom > 1);
-      readerZoomButton.innerHTML = readerZoom > 1 ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg> ${Math.round(readerZoom * 100)}%` : `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>`;
+      readerZoomButton.innerHTML = readerZoom > 1 ? `Zoom ${Math.round(readerZoom * 100)}%` : `Zoom`;
     };
     const toggleReaderZoom = (origin = readerZoomOrigin) => {
       lastReaderZoomAt = Date.now();
