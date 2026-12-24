@@ -901,7 +901,7 @@ async function parseEditionPayload() {
   if (params.has("title")) edition.title = params.get("title");
   if (params.has("format")) edition.format = params.get("format");
   if (params.has("pages")) edition.pages = decode(params.get("pages"));
-  if (!edition.pages && !edition.sourceUrl && !edition.fileUrl) edition = Object.assign({"id": "selo-galope-imortal-beta", "title": "Selo do Galope Imortal", "pages": ["https://uriel29m.github.io/GALOPE/paginas/01.webp", "https://uriel29m.github.io/GALOPE/paginas/02.webp", "https://uriel29m.github.io/GALOPE/paginas/03.webp", "https://uriel29m.github.io/GALOPE/paginas/04.webp", "https://uriel29m.github.io/GALOPE/paginas/05.webp", "https://uriel29m.github.io/GALOPE/paginas/06.webp", "https://uriel29m.github.io/GALOPE/paginas/07.webp", "https://uriel29m.github.io/GALOPE/paginas/08.webp", "https://uriel29m.github.io/GALOPE/paginas/09.webp", "https://uriel29m.github.io/GALOPE/paginas/10.webp", "https://uriel29m.github.io/GALOPE/paginas/11.webp", "https://uriel29m.github.io/GALOPE/paginas/12.webp", "https://uriel29m.github.io/GALOPE/paginas/13.webp", "https://uriel29m.github.io/GALOPE/paginas/14.webp", "https://uriel29m.github.io/GALOPE/paginas/15.webp", "https://uriel29m.github.io/GALOPE/paginas/16.webp", "https://uriel29m.github.io/GALOPE/paginas/17.webp", "https://uriel29m.github.io/GALOPE/paginas/18.webp", "https://uriel29m.github.io/GALOPE/paginas/19.webp", "https://uriel29m.github.io/GALOPE/paginas/20.webp", "https://uriel29m.github.io/GALOPE/paginas/21.webp", "https://uriel29m.github.io/GALOPE/paginas/22.webp", "https://uriel29m.github.io/GALOPE/paginas/23.webp", "https://uriel29m.github.io/GALOPE/paginas/24.webp", "https://uriel29m.github.io/GALOPE/paginas/25.webp", "https://uriel29m.github.io/GALOPE/paginas/26.webp", "https://uriel29m.github.io/GALOPE/paginas/27.webp", "https://uriel29m.github.io/GALOPE/paginas/28.webp", "https://uriel29m.github.io/GALOPE/paginas/29.webp", "https://uriel29m.github.io/GALOPE/paginas/30.webp", "https://uriel29m.github.io/GALOPE/paginas/31.webp", "https://uriel29m.github.io/GALOPE/paginas/32.webp", "https://uriel29m.github.io/GALOPE/paginas/33.webp", "https://uriel29m.github.io/GALOPE/paginas/34.webp", "https://uriel29m.github.io/GALOPE/paginas/35.webp", "https://uriel29m.github.io/GALOPE/paginas/36.webp", "https://uriel29m.github.io/GALOPE/paginas/37.webp", "https://uriel29m.github.io/GALOPE/paginas/38.webp", "https://uriel29m.github.io/GALOPE/paginas/39.webp", "https://uriel29m.github.io/GALOPE/paginas/40.webp"], "format": "telegram-pages"}, edition);
+  if (!edition.pages && !edition.sourceUrl && !edition.fileUrl) edition = Object.assign({"id": "selo-galope-imortal-beta", "title": "Selo do Galope Imortal", "pages": (window.__SELO_SIGNED_PAGES__ || []), "format": "telegram-pages"}, edition);
   return edition;
 }
 function usableTelegramImageUrl(value) {
@@ -1322,15 +1322,9 @@ async function bootStandaloneReader() {
 
 const __seloChunks={};
 function __seloEnsurePage(n){
-  const c=Math.floor((n-1)/5)+1;
-  if(window.__SELO_PAGES__&&window.__SELO_PAGES__[n-1]) return Promise.resolve();
-  if(!__seloChunks[c]) __seloChunks[c]=new Promise((resolve,reject)=>{
-    const sc=document.createElement('script');
-    sc.src='./dados/dados'+c+'.js';
-    sc.onload=resolve; sc.onerror=reject;
-    document.head.appendChild(sc);
-  });
-  return __seloChunks[c];
+  // Loja digital: páginas vêm das signed URLs do bucket privado
+  // (window.__SELO_SIGNED_PAGES__), nunca dos dados/ públicos do beta.
+  return Promise.resolve();
 }
 async function renderTelegramPagesReader(item, body, controls, overlay, skipCover = false, resumePage = 1, onPageChange = () => {}) {
     const pages = Array.isArray(item.telegramPages) ? item.telegramPages : [];
