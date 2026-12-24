@@ -2026,7 +2026,15 @@ function openReader(item, options = {}) {
       readerSwipe = null;
       const distance = clientX - swipe.x;
       const verticalDistance = Math.abs(clientY - swipe.y);
-      if (Math.abs(distance) < 45 || Math.abs(distance) <= verticalDistance) return;
+      if (Math.abs(distance) < 45 || Math.abs(distance) <= verticalDistance) {
+        // Arrastou sem virar (rolagem ou gesto curto): não deixa o clique
+        // seguinte virar a página sem querer.
+        if (Math.hypot(distance, verticalDistance) > 20) {
+          suppressReaderClick = true;
+          window.setTimeout(() => { suppressReaderClick = false; }, 500);
+        }
+        return;
+      }
       suppressReaderClick = true;
       window.setTimeout(() => { suppressReaderClick = false; }, 500);
       overlay._readerNavigate?.(distance < 0 ? 1 : -1);
@@ -2196,8 +2204,18 @@ function openReader(item, options = {}) {
         readerSingleClickTimer = null;
         return;
       }
+      const tapX = event.clientX;
       readerSingleClickTimer = window.setTimeout(() => {
         readerSingleClickTimer = null;
+        // Virar tocando: esquerda volta, direita avança, meio mostra/esconde
+        // os controles. Só nos modos paginados e sem zoom; na Contínua o
+        // toque continua só alternando os controles, sem brigar com a rolagem.
+        if (["single-page", "double-page"].includes(state.readingMode) && readerZoom <= 1) {
+          const rect = body.getBoundingClientRect();
+          const ratio = rect.width ? (tapX - rect.left) / rect.width : 0.5;
+          if (ratio < 0.35) { overlay._readerNavigate?.(-1); return; }
+          if (ratio > 0.65) { overlay._readerNavigate?.(1); return; }
+        }
         toggleReaderChrome();
       }, 280);
     });
