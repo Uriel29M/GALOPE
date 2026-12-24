@@ -24,6 +24,18 @@
   #loja button { width:100%; padding:16px; font-size:19px; font-weight:700; border:0; border-radius:8px;
            background:#f5c518; color:#000; cursor:pointer; }
   #loja button:disabled { opacity:.5; }
+  #loja button.previa { background:transparent; color:#f5c518; border:2px solid #f5c518; margin-top:12px; }
+  #previa-fim { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.92);
+    display:none; align-items:center; justify-content:center; padding:20px; box-sizing:border-box; }
+  #previa-fim .cartao { max-width:420px; width:100%; text-align:center; background:#0d0d0f;
+    border:2px solid #f5c518; border-radius:12px; padding:28px 22px; box-sizing:border-box; }
+  #previa-fim h2 { color:#f5c518; margin:0 0 8px; }
+  #previa-fim .preco { font-size:22px; margin:14px 0 4px; }
+  #previa-fim .preco s { color:#888; }
+  #previa-fim .preco strong { color:#f5c518; font-size:34px; }
+  #previa-fim button { width:100%; padding:16px; font-size:18px; font-weight:700; border:0;
+    border-radius:8px; background:#f5c518; color:#000; cursor:pointer; margin-top:16px; }
+  #previa-fim button.voltar-leitura { background:transparent; color:#f5c518; border:2px solid #f5c518; }
   #loja .qr { width:260px; max-width:80vw; background:#fff; padding:10px; border-radius:8px; }
   #loja .codigo { font-size:28px; letter-spacing:2px; color:#f5c518; font-weight:800; word-break:break-all; }
   #loja .erro { color:#ff6b6b; min-height:20px; }
@@ -79,6 +91,8 @@
   <div id="comprar">
     <input id="email" type="email" placeholder="Seu e-mail" autocomplete="email">
     <button id="pagar">Ler por R$ 5,74 no Pix</button>
+    <button id="ler-previa" class="previa" type="button">Ler prévia grátis (3 páginas)</button>
+    <p class="aviso">Prévia com as páginas 9, 10 e 11, sem pagar.</p>
     <p class="erro" id="erro1"></p>
   </div>
 
@@ -103,6 +117,17 @@
   <button id="entrar">Entrar e ler</button>
   <p class="erro" id="erro2"></p>
 </main>
+
+<div id="previa-fim" role="dialog" aria-label="Fim da prévia">
+  <div class="cartao">
+    <h2>Fim da prévia</h2>
+    <p>Você leu as páginas 9, 10 e 11. A HQ inteira tem 40 páginas.</p>
+    <p class="preco"><s>R$ 10,00</s> <strong>R$ 5,74</strong></p>
+    <p>Leitura online por <b>24 horas</b> a partir do primeiro acesso.</p>
+    <button id="previa-comprar" type="button">Voltar pra loja e pagar</button>
+    <button id="previa-voltar" class="voltar-leitura" type="button">Voltar pra prévia</button>
+  </div>
+</div>
 
 <div id="beta-gate" style="position:fixed;inset:0;background:#050505;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#eee;font-family:Arial,sans-serif;text-align:center;padding:24px">
 <h1 style="color:#f5c518">Selo do Galope Imortal</h1>
@@ -150,6 +175,26 @@ const HEADERS = { "Content-Type": "application/json", apikey: window.SELO_CONFIG
                   Authorization: "Bearer " + window.SELO_CONFIG.anonKey };
 const $ = (id) => document.getElementById(id);
 let leitorAberto = false;
+let previaAberta = false;
+window.__SELO_MOSTRAR_COMPRA__ = () => { $("previa-fim").style.display = "flex"; };
+$("previa-voltar").onclick = () => { $("previa-fim").style.display = "none"; };
+$("previa-comprar").onclick = () => {
+  // Recarrega limpo na loja: o leitor é módulo de uso único por carga.
+  sessionStorage.removeItem("selo-codigo-pendente");
+  location.reload();
+};
+$("ler-previa").onclick = async () => {
+  if (leitorAberto) return;
+  if (!window.__SELO_PREVIA_PAGINAS__) {
+    await new Promise((resolve, reject) => {
+      const sc = document.createElement("script");
+      sc.src = "./previa.js";
+      sc.onload = resolve; sc.onerror = reject;
+      document.head.appendChild(sc);
+    });
+  }
+  await abrirLeitorBeta({ paginas: window.__SELO_PREVIA_PAGINAS__ }, true);
+};
 
 async function chamar(caminho, opcoes = {}) {
   const r = await fetch(API + caminho, { ...opcoes, headers: HEADERS });
@@ -202,6 +247,12 @@ async function aguardar(pedidoId) {
 $("ler-agora").onclick = () => $("entrar").click();
 
 $("entrar").onclick = async () => {
+  if (leitorAberto && previaAberta) {
+    // Veio da prévia: recarrega e entra com o código já preenchido.
+    sessionStorage.setItem("selo-codigo-pendente", $("codigo-entrada").value);
+    location.reload();
+    return;
+  }
   if (leitorAberto) return;
   $("erro2").textContent = "";
   $("entrar").disabled = true;
@@ -218,8 +269,10 @@ $("entrar").onclick = async () => {
 
 // Mesmo leitor dos beta testers: barra de carregamento com porcentagem
 // depois do código, páginas das signed URLs do bucket privado.
-async function abrirLeitorBeta(d) {
+async function abrirLeitorBeta(d, previa = false) {
   leitorAberto = true;
+  previaAberta = previa;
+  window.__SELO_PREVIEW__ = previa;
   window.__SELO_SIGNED_PAGES__ = d.paginas;
   const gate = $("beta-gate");
   gate.style.display = "flex";
@@ -228,7 +281,7 @@ async function abrirLeitorBeta(d) {
   const progresso = () => {
     const pct = Math.round(carregadas / total * 100);
     $("beta-barra").style.width = pct + "%";
-    $("beta-status").textContent = "Carregando a HQ… " + pct + "%";
+    $("beta-status").textContent = (previa ? "Carregando a prévia… " : "Carregando a HQ… ") + pct + "%";
   };
   progresso();
   let fila = d.paginas.slice();
@@ -243,12 +296,16 @@ async function abrirLeitorBeta(d) {
     }
   };
   await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
+  if (previa) {
+    $("validade-badge").textContent = "Prévia grátis — páginas 9 a 11 de 40";
+  } else {
   const restante = Math.max(0, new Date(d.expira_em) - Date.now());
   const horas = Math.floor(restante / 3600000);
   const minutos = Math.floor(restante % 3600000 / 60000);
   $("validade-badge").textContent =
     "Acesso válido por mais " + horas + "h" + String(minutos).padStart(2, "0") +
     " (até " + new Date(d.expira_em).toLocaleString("pt-BR") + ")";
+  }
   $("loja").style.display = "none";
   $("reader-overlay").style.display = "";
   await new Promise((resolve, reject) => {
@@ -257,8 +314,14 @@ async function abrirLeitorBeta(d) {
     s.onload = resolve; s.onerror = reject;
     document.head.appendChild(s);
   });
-  await import("./reader.js?v=digital8");
+  await import("./reader.js?v=digital9");
   gate.style.display = "none";
+}
+const codigoPendente = sessionStorage.getItem("selo-codigo-pendente");
+if (codigoPendente) {
+  sessionStorage.removeItem("selo-codigo-pendente");
+  $("codigo-entrada").value = codigoPendente;
+  $("entrar").click();
 }
 </script>
 </body>

@@ -903,7 +903,7 @@ async function parseEditionPayload() {
 function usableTelegramImageUrl(value) {
   const url = String(typeof value === "string" ? value : value?.imageUrl || value?.src || value?.url || "").trim();
   // Telegram post permalinks are not raw images: render via telegram-page-image.
-  return /^https?:\/\//i.test(url) && !isTelegramPostUrl(url) ? url : "";
+  return (/^https?:\/\//i.test(url) && !isTelegramPostUrl(url)) || /^data:image\//i.test(url) ? url : "";
 }
 function normalizeItem(edition) {
   const originalTelegramPages = Array.isArray(edition.telegramPages) && edition.telegramPages.length
@@ -1326,6 +1326,12 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
     const pages = Array.isArray(item.telegramPages) ? item.telegramPages : [];
     if (!pages.length || !window.BancaTelegramPages?.imageUrl) throw new Error("Esta edição não possui páginas JPEG válidas no Telegram.");
     const total = pages.length;
+    const previa = !!window.__SELO_PREVIEW__;
+    // Prévia grátis: só as páginas 9, 10 e 11 (índices 1-3 aqui dentro).
+    const rotulo = n => previa ? n + 8 : n;
+    const totalRotulo = previa ? 40 : total;
+    const sufixo = previa ? " · prévia" : "";
+    const mostrarCompra = () => { if (previa) window.__SELO_MOSTRAR_COMPRA__?.(); };
     const first = skipCover && pages.length > 1 ? 2 : 1;
     let page = Math.max(first, Math.min(Number(resumePage) || first, total));
     let token = 0;
@@ -1399,12 +1405,12 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
     const drawSingle = async () => {
       const current = ++token;
       const showControls = () => {
-        controls.innerHTML = '<button data-prev ' + (page <= first ? "disabled" : "") + '>‹</button><span class="reader-page">' + page + ' / ' + total + '</span><button data-next ' + (page >= total ? "disabled" : "") + '>›</button>';
+        controls.innerHTML = '<button data-prev ' + (page <= first ? "disabled" : "") + '>‹</button><span class="reader-page">' + rotulo(page) + ' / ' + totalRotulo + sufixo + '</span><button data-next ' + (page >= total && !previa ? "disabled" : "") + '>›</button>';
         $("[data-prev]", controls)?.addEventListener("click", () => {
           if (page > first) { page--; drawSingle(); }
         });
         $("[data-next]", controls)?.addEventListener("click", () => {
-          if (page < total) { page++; drawSingle(); }
+          if (page < total) { page++; drawSingle(); } else mostrarCompra();
         });
       };
       showControls();
@@ -1452,9 +1458,9 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
       } catch { if (current === token) body.innerHTML = '<div class="empty" style="margin:auto">Não foi possível carregar as páginas do Telegram.</div>'; return; }
       if (current !== token) return;
       body.replaceChildren(spread);
-      controls.innerHTML = '<button data-prev ' + (start <= first ? "disabled" : "") + '>‹</button><span class="reader-page">' + nums.join("–") + ' / ' + total + '</span><button data-next ' + (nums[nums.length - 1] >= total ? "disabled" : "") + '>›</button>';
+      controls.innerHTML = '<button data-prev ' + (start <= first ? "disabled" : "") + '>‹</button><span class="reader-page">' + nums.map(rotulo).join("–") + ' / ' + totalRotulo + sufixo + '</span><button data-next ' + (nums[nums.length - 1] >= total && !previa ? "disabled" : "") + '>›</button>';
       $("[data-prev]", controls)?.addEventListener("click", () => { if (start > first) { page = Math.max(first, start - 2); draw(); } });
-      $("[data-next]", controls)?.addEventListener("click", () => { if (nums[nums.length - 1] < total) { page = Math.min(total, start + 2); draw(); } });
+      $("[data-next]", controls)?.addEventListener("click", () => { if (nums[nums.length - 1] < total) { page = Math.min(total, start + 2); draw(); } else mostrarCompra(); });
       onPageChange(item, start, total);
     };
     const drawScroll = () => {
@@ -1466,14 +1472,23 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
         { const img = document.createElement("img"); img.className = "reader-image"; img.alt = "Página " + n; img.decoding = "async"; img.src = (window.__SELO_PAGES__||[])[n-1] || window.BancaTelegramPages.imageUrl(item.id, n); wrapper.appendChild(img); }
         container.appendChild(wrapper); els.push(wrapper);
       }
+      if (previa) {
+        const fim = document.createElement("div");
+        fim.style.cssText = "text-align:center;padding:36px 20px 48px;color:#fff";
+        fim.innerHTML = '<p style="color:#f5c518;font-weight:800;font-size:20px;margin:0 0 8px">Fim da prévia</p>' +
+          '<p style="margin:0 0 16px">A HQ inteira tem 40 páginas.</p>' +
+          '<button type="button" data-previa-comprar style="padding:14px 22px;font-size:17px;font-weight:700;border:0;border-radius:8px;background:#f5c518;color:#000;cursor:pointer">Ler tudo por R$ 5,74</button>';
+        fim.querySelector("[data-previa-comprar]").addEventListener("click", mostrarCompra);
+        container.appendChild(fim);
+      }
       body.replaceChildren(container);
       const update = () => {
         const visible = els.find(el => { const rect = el.getBoundingClientRect(); return rect.bottom > 0 && rect.top < window.innerHeight / 2; }) || els[0];
         if (!visible) return;
         page = Number(visible.dataset.pageNum);
-        controls.innerHTML = '<button data-prev ' + (page <= first ? "disabled" : "") + '>↑</button><span class="reader-page">' + page + ' / ' + total + '</span><button data-next ' + (page >= total ? "disabled" : "") + '>↓</button>';
+        controls.innerHTML = '<button data-prev ' + (page <= first ? "disabled" : "") + '>↑</button><span class="reader-page">' + rotulo(page) + ' / ' + totalRotulo + sufixo + '</span><button data-next ' + (page >= total && !previa ? "disabled" : "") + '>↓</button>';
         $("[data-prev]", controls)?.addEventListener("click", () => els[Math.max(0, els.indexOf(visible) - 1)]?.scrollIntoView({behavior:"smooth",block:"start"}));
-        $("[data-next]", controls)?.addEventListener("click", () => els[Math.min(els.length - 1, els.indexOf(visible) + 1)]?.scrollIntoView({behavior:"smooth",block:"start"}));
+        $("[data-next]", controls)?.addEventListener("click", () => { if (page >= total) mostrarCompra(); else els[Math.min(els.length - 1, els.indexOf(visible) + 1)]?.scrollIntoView({behavior:"smooth",block:"start"}); });
         onPageChange(item, page, total);
       };
       container.addEventListener("scroll", update, {passive:true}); update();
@@ -1568,9 +1583,9 @@ function openReader(item, options = {}) {
     const format = telegramPagesMode ? "telegram-pages" : (/^(pdf|cbz|cbr|jpg|jpeg|png|webp|gif)$/.test(itemFormat)
       ? itemFormat
       : (fileFormat || extension(resolvedUrl)).toLowerCase());
-    const skipCover = Object.prototype.hasOwnProperty.call(options, "skipCover") ? options.skipCover === true : shouldSkipCover();
+    const skipCover = window.__SELO_PREVIEW__ ? false : (Object.prototype.hasOwnProperty.call(options, "skipCover") ? options.skipCover === true : shouldSkipCover());
     const savedProgress = progressFor(item);
-    const resumePage = savedProgress?.page || (skipCover ? 2 : 1);
+    const resumePage = window.__SELO_PREVIEW__ ? 1 : (savedProgress?.page || (skipCover ? 2 : 1));
     let readerGrayscale = options.grayscale === true;
     const overlay = document.createElement("div");
     overlay.className = "reader-overlay";
@@ -1579,7 +1594,7 @@ function openReader(item, options = {}) {
     overlay.innerHTML = `
       <div class="reader-top">
         <div class="reader-top-primary">
-          <div class="reader-title">${escapeHTML(itemDisplayTitle(item))}</div>
+          <div class="reader-title">${escapeHTML(itemDisplayTitle(item))}${window.__SELO_PREVIEW__ ? ' — prévia' : ''}</div>
         </div>
         <div class="reader-top-reading">
           ${showModeSelector ? `
@@ -1589,7 +1604,7 @@ function openReader(item, options = {}) {
               <option value="continuous-scroll" ${state.readingMode === 'continuous-scroll' ? 'selected' : ''}>Contínua</option>
             </select>
           ` : ''}
-          ${showModeSelector ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
+          ${showModeSelector && !window.__SELO_PREVIEW__ ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
           <button class="small-btn" data-toggle-grayscale aria-label="Preto e branco" title="Preto e branco" aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor' : 'P&B'}</button>
           <button class="small-btn" data-reader-zoom aria-label="Zoom" title="Zoom">Zoom</button>
         </div>
