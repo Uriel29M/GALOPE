@@ -49,10 +49,21 @@
   .reader-overlay .reader-page { color:#fff; font-size:15px; font-weight:700; min-width:64px; text-align:center; }
   .reader-overlay .reader-footer { display:flex; justify-content:center; padding:6px; background:#0d0d0f; }
   @media (max-width:600px) {
-    .reader-overlay .reader-top { height:auto; flex:0 0 auto; flex-wrap:wrap; padding:8px 10px; gap:6px; }
+    .reader-overlay .reader-top { height:auto; flex:0 0 auto; flex-wrap:wrap; padding:8px 6px; gap:6px; }
     .reader-overlay .reader-title { font-size:14px; flex:1 1 100%; }
-    .reader-overlay .reader-top-reading { margin-left:0; justify-content:flex-start; }
-    .reader-overlay .small-btn, .reader-overlay #reading-mode-select { padding:6px 10px; font-size:12px; }
+    /* Todos os 5 controles lado a lado, numa linha só, sem cortar texto */
+    .reader-overlay .reader-top-reading {
+      margin-left:0; width:100%; flex-wrap:nowrap; gap:4px; justify-content:stretch; }
+    .reader-overlay .reader-top-reading .small-btn,
+    .reader-overlay .reader-top-reading #reading-mode-select {
+      flex:1 1 0; min-width:0; margin:0; padding:7px 2px;
+      font-size:min(11px, 2.75vw); letter-spacing:-.2px;
+      white-space:nowrap; text-align:center; }
+    .reader-overlay .reader-top-reading #reading-mode-select { flex:1.1 1 0; }
+    .reader-overlay .reader-top-reading #reading-direction-btn { flex:.95 1 0; }
+    .reader-overlay .reader-top-reading [data-toggle-cover] { flex:1.05 1 0; }
+    .reader-overlay .reader-top-reading [data-toggle-grayscale] { flex:1.25 1 0; }
+    .reader-overlay .reader-top-reading [data-reader-zoom] { flex:.5 1 0; }
     .reader-overlay .reader-controls button { width:48px; min-width:48px; height:38px; }
   }
 </style>
