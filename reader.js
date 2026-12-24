@@ -1596,8 +1596,8 @@ function openReader(item, options = {}) {
           <button class="small-btn" id="reading-direction-btn" style="display: ${showModeSelector && state.readingMode === 'double-page' ? 'inline-block' : 'none'};">
             ${state.readingDirection === 'eastern' ? '↔ Oriental' : '↔ Ocidental'}
           </button>
-          ${showModeSelector ? `<button class="small-btn" data-toggle-cover>${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
-          <button class="small-btn" data-toggle-grayscale>${readerGrayscale ? 'Cor normal' : 'Preto e branco'}</button>
+          ${showModeSelector ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
+          <button class="small-btn" data-toggle-grayscale aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor normal' : 'Preto e branco'}</button>
           <button class="small-btn" data-reader-zoom>Zoom</button>
         </div>
         <div class="reader-top-actions">
@@ -1724,6 +1724,7 @@ function openReader(item, options = {}) {
       readerGrayscale = !readerGrayscale;
       body.classList.toggle("reader-grayscale", readerGrayscale);
       event.currentTarget.textContent = readerGrayscale ? "Cor normal" : "Preto e branco";
+      event.currentTarget.setAttribute("aria-pressed", String(readerGrayscale));
     });
     $$('[data-browse-character]', overlay).forEach(button => button.addEventListener("click", () => { overlay.remove(); openEntityPage("character", button.dataset.browseCharacter); }));
     $("[data-browse-publisher]", overlay)?.addEventListener("click", () => { overlay.remove(); openEntityPage("publisher", item.publisher); });
