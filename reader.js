@@ -1746,9 +1746,62 @@ function openReader(item, options = {}) {
         .then(feature => feature.createReaderController(item, body))
         .catch(error => { console.warn("Propagandas do leitor indisponíveis:", error); return null; });
     }
+
+    // Download de página individual em JPG: só com pode_baixar do servidor
+    // (código fixo de teste). Código comprado e prévia não baixam nada.
+    const podeBaixarPagina = () => window.__SELO_PODE_BAIXAR__ === true && !window.__SELO_PREVIEW__;
+    const baixarPaginaJpg = async image => {
+      if (!podeBaixarPagina() || !image) return false;
+      const label = String(image.alt || "");
+      const pageMatch = label.match(/(?:página|page)\s*(\d+)/i) || label.match(/^\s*(\d+)/);
+      const pageLabel = pageMatch ? String(pageMatch[1]).padStart(2, "0") : "00";
+      const fileName = "selo-pagina-" + pageLabel + ".jpg";
+      try {
+        const source = image.currentSrc || image.src;
+        let bitmap = null;
+        try {
+          const response = await fetch(source, { cache: "no-store", credentials: "omit", mode: "cors" });
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          bitmap = await createImageBitmap(await response.blob());
+        } catch {
+          bitmap = image; // tenta desenhar a imagem já carregada
+        }
+        const width = bitmap.naturalWidth || bitmap.width;
+        const height = bitmap.naturalHeight || bitmap.height;
+        if (!width || !height) throw new Error("Página ainda carregando.");
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(bitmap, 0, 0, width, height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
+        if (!blob) throw new Error("Não deu pra converter pra JPG.");
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+        readerActionToast("Baixando " + fileName);
+        return true;
+      } catch (error) {
+        console.warn("[Selo] Falha ao baixar página JPG:", error);
+        readerActionToast("Falha ao baixar a página: " + (error?.message || String(error)));
+        return false;
+      }
+    };
     body.addEventListener("contextmenu", async event => {
       const image = event.target.closest("img.reader-image");
       if (!image) return;
+      if (podeBaixarPagina()) {
+        event.preventDefault();
+        await baixarPaginaJpg(image);
+        return;
+      }
 
       // Administradores baixam a página real. Usuários comuns continuam
       // recebendo a imagem de proteção ao tentar salvar pelo menu de contexto.
@@ -1976,8 +2029,35 @@ function openReader(item, options = {}) {
       const points = [...activeReaderPointers.values()];
       return { x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2 };
     };
+    let readerLongPressTimer = null;
+    let readerLongPressStart = null;
+    const cancelReaderLongPress = () => {
+      if (readerLongPressTimer) window.clearTimeout(readerLongPressTimer);
+      readerLongPressTimer = null;
+      readerLongPressStart = null;
+    };
     const onReaderPointerDown = event => {
       if (event.pointerType === "mouse" && event.button !== 0) return;
+      cancelReaderLongPress();
+      if (podeBaixarPagina() && event.pointerType !== "mouse") {
+        const image = event.target.closest?.("img.reader-image");
+        if (image) {
+          readerLongPressStart = { x: event.clientX, y: event.clientY };
+          readerLongPressTimer = window.setTimeout(() => {
+            readerLongPressTimer = null;
+            readerLongPressStart = null;
+            // Segurar baixa a página: não vira, não dá zoom, não alterna info.
+            readerSwipe = null;
+            readerTap = null;
+            lastReaderTap = 0;
+            suppressReaderClick = true;
+            ignoreReaderClicksUntil = Date.now() + 900;
+            window.setTimeout(() => { suppressReaderClick = false; }, 900);
+            if (navigator.vibrate) navigator.vibrate(30);
+            void baixarPaginaJpg(image);
+          }, 550);
+        }
+      }
       if (event.target.closest("button, a, select, textarea, input")) return;
       activeReaderPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       body.setPointerCapture?.(event.pointerId);
@@ -2003,6 +2083,7 @@ function openReader(item, options = {}) {
       readerSwipe = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
     };
     const onReaderPointerMove = event => {
+      if (readerLongPressStart && Math.hypot(event.clientX - readerLongPressStart.x, event.clientY - readerLongPressStart.y) > 10) cancelReaderLongPress();
       if (activeReaderPointers.has(event.pointerId)) activeReaderPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (readerPinchStart && activeReaderPointers.size >= 2) {
         const distance = readerPointerDistance();
@@ -2057,6 +2138,7 @@ function openReader(item, options = {}) {
       overlay._readerNavigate?.(distance < 0 ? 1 : -1);
     };
     const finishReaderSwipe = event => {
+      cancelReaderLongPress();
       activeReaderPointers.delete(event.pointerId);
       if (readerPanPointer && event.pointerId === readerPanPointer.pointerId) {
         readerPanPointer = null;
@@ -2162,7 +2244,7 @@ function openReader(item, options = {}) {
       event.preventDefault();
       finishReaderSwipeAt(event.clientX, event.clientY);
     };
-    const cancelReaderSwipe = () => { readerSwipe = null; readerTap = null; readerPanPointer = null; body.classList.remove("reader-panning"); activeReaderPointers.clear(); readerPinchStart = null; };
+    const cancelReaderSwipe = () => { cancelReaderLongPress(); readerSwipe = null; readerTap = null; readerPanPointer = null; body.classList.remove("reader-panning"); activeReaderPointers.clear(); readerPinchStart = null; };
     const preventReaderDrag = event => event.preventDefault();
     body.addEventListener("pointerdown", onReaderPointerDown);
     body.addEventListener("pointermove", onReaderPointerMove, { passive: false });
