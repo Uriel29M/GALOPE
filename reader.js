@@ -1607,6 +1607,7 @@ function openReader(item, options = {}) {
           ${showModeSelector && !window.__SELO_PREVIEW__ ? `<button class="small-btn" data-toggle-cover aria-pressed="${skipCover}">${skipCover ? 'Incluir capa' : 'Ignorar capa'}</button>` : ''}
           <button class="small-btn" data-toggle-grayscale aria-label="Preto e branco" title="Preto e branco" aria-pressed="${readerGrayscale}">${readerGrayscale ? 'Cor' : 'P&B'}</button>
           <button class="small-btn" data-reader-zoom aria-label="Zoom" title="Zoom">Zoom</button>
+          ${window.__SELO_PODE_BAIXAR__ && !window.__SELO_PREVIEW__ ? `<button class="small-btn" data-baixar-pdf type="button" style="background:#f5c518;color:#000">Baixar PDF</button>` : ''}
         </div>
         <div class="reader-top-actions">
           ${!state.session?.offline ? readerCustomLinksMarkup(item) : ""}
@@ -1734,6 +1735,7 @@ function openReader(item, options = {}) {
       event.currentTarget.textContent = readerGrayscale ? "Cor" : "P&B";
       event.currentTarget.setAttribute("aria-pressed", String(readerGrayscale));
     });
+    $("[data-baixar-pdf]", overlay)?.addEventListener("click", event => { event.stopPropagation(); window.__SELO_BAIXAR_PDF__?.(event.currentTarget); });
     $$('[data-browse-character]', overlay).forEach(button => button.addEventListener("click", () => { overlay.remove(); openEntityPage("character", button.dataset.browseCharacter); }));
     $("[data-browse-publisher]", overlay)?.addEventListener("click", () => { overlay.remove(); openEntityPage("publisher", item.publisher); });
 

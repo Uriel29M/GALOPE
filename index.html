@@ -69,12 +69,13 @@
     .reader-overlay .reader-top-reading .small-btn,
     .reader-overlay .reader-top-reading #reading-mode-select {
       flex:1 1 0; min-width:0; margin:0; padding:7px 2px;
-      font-size:min(11px, 2.75vw); letter-spacing:-.2px;
+      font-size:min(11px, 2.45vw); letter-spacing:-.2px;
       white-space:nowrap; text-align:center; }
     .reader-overlay .reader-top-reading #reading-mode-select { flex:1 1 0; }
     .reader-overlay .reader-top-reading [data-toggle-cover] { flex:.95 1 0; }
     .reader-overlay .reader-top-reading [data-toggle-grayscale] { flex:.45 1 0; }
-    .reader-overlay .reader-top-reading [data-reader-zoom] { flex:.65 1 0; }
+    .reader-overlay .reader-top-reading [data-reader-zoom] { flex:.6 1 0; }
+    .reader-overlay .reader-top-reading [data-baixar-pdf] { flex:1.05 1 0; background:#f5c518; color:#000; }
     .reader-overlay .reader-controls button { width:48px; min-width:48px; height:38px; }
   }
 </style>
@@ -147,6 +148,7 @@
         <button class="small-btn" id="toggleCover" data-toggle-cover type="button" hidden>Ignorar capa</button>
         <button class="small-btn" id="toggleGrayscale" data-toggle-grayscale type="button" aria-label="Preto e branco" title="Preto e branco">P&B</button>
         <button class="small-btn" id="fitMode" data-reader-zoom type="button" aria-label="Zoom" title="Zoom">Zoom</button>
+        <button class="small-btn" data-baixar-pdf type="button" hidden>Baixar PDF</button>
       </div>
       <div class="reader-top-actions"></div>
     </div>
@@ -274,6 +276,7 @@ async function abrirLeitorBeta(d, previa = false) {
   previaAberta = previa;
   window.__SELO_PREVIEW__ = previa;
   window.__SELO_SIGNED_PAGES__ = d.paginas;
+  window.__SELO_PODE_BAIXAR__ = !previa && d.pode_baixar === true;
   const gate = $("beta-gate");
   gate.style.display = "flex";
   let carregadas = 0;
@@ -314,9 +317,54 @@ async function abrirLeitorBeta(d, previa = false) {
     s.onload = resolve; s.onerror = reject;
     document.head.appendChild(s);
   });
-  await import("./reader.js?v=digital9");
+  await import("./reader.js?v=digital10");
   gate.style.display = "none";
 }
+
+// Download em PDF: só aparece quando o servidor devolve pode_baixar=true
+// (código fixo de teste). Monta no navegador a partir das signed URLs.
+let baixandoPdf = false;
+window.__SELO_BAIXAR_PDF__ = async (botao) => {
+  if (baixandoPdf || !window.__SELO_PODE_BAIXAR__) return;
+  baixandoPdf = true;
+  const textoOriginal = botao.textContent;
+  botao.disabled = true;
+  try {
+    if (!window.jspdf) {
+      await new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+        sc.onload = resolve; sc.onerror = () => reject(new Error("Não carregou a biblioteca do PDF."));
+        document.head.appendChild(sc);
+      });
+    }
+    const paginas = window.__SELO_SIGNED_PAGES__ || [];
+    let pdf = null;
+    for (let i = 0; i < paginas.length; i++) {
+      botao.textContent = "PDF " + (i + 1) + "/" + paginas.length;
+      const blob = await (await fetch(paginas[i])).blob();
+      const bmp = await createImageBitmap(blob);
+      const canvas = document.createElement("canvas");
+      canvas.width = bmp.width; canvas.height = bmp.height;
+      canvas.getContext("2d").drawImage(bmp, 0, 0);
+      bmp.close?.();
+      const jpeg = canvas.toDataURL("image/jpeg", 0.88);
+      const largura = 595;
+      const altura = Math.round(largura * canvas.height / canvas.width);
+      if (!pdf) pdf = new window.jspdf.jsPDF({ unit: "pt", format: [largura, altura], orientation: altura >= largura ? "portrait" : "landscape" });
+      else pdf.addPage([largura, altura], altura >= largura ? "portrait" : "landscape");
+      pdf.addImage(jpeg, "JPEG", 0, 0, largura, altura);
+    }
+    botao.textContent = "Salvando…";
+    pdf.save("selo-do-galope-imortal.pdf");
+  } catch (e) {
+    alert("Não deu pra gerar o PDF: " + e.message);
+  } finally {
+    baixandoPdf = false;
+    botao.disabled = false;
+    botao.textContent = textoOriginal;
+  }
+};
 const codigoPendente = sessionStorage.getItem("selo-codigo-pendente");
 if (codigoPendente) {
   sessionStorage.removeItem("selo-codigo-pendente");
