@@ -1476,7 +1476,7 @@ async function renderTelegramPagesReader(item, body, controls, overlay, skipCove
         const fim = document.createElement("div");
         fim.style.cssText = "text-align:center;padding:36px 20px 48px;color:#fff";
         fim.innerHTML = '<p style="color:#f5c518;font-weight:800;font-size:20px;margin:0 0 8px">Fim da prévia</p>' +
-          '<p style="margin:0 0 16px">A HQ inteira tem 40 páginas.</p>' +
+          '<p style="margin:0 0 16px">A HQ inteira tem 42 páginas.</p>' +
           '<button type="button" data-previa-comprar style="padding:14px 22px;font-size:17px;font-weight:700;border:0;border-radius:8px;background:#f5c518;color:#000;cursor:pointer">Ler tudo por R$ 5,74</button>';
         fim.querySelector("[data-previa-comprar]").addEventListener("click", mostrarCompra);
         container.appendChild(fim);

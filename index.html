@@ -122,7 +122,7 @@
 <div id="previa-fim" role="dialog" aria-label="Fim da prévia">
   <div class="cartao">
     <h2>Fim da prévia</h2>
-    <p>Você leu as páginas 9, 10 e 11. A HQ inteira tem 40 páginas.</p>
+    <p>Você leu as páginas 9, 10 e 11. A HQ inteira tem 42 páginas.</p>
     <p class="preco"><s>R$ 10,00</s> <strong>R$ 5,74</strong></p>
     <p>Leitura online por <b>24 horas</b> a partir do primeiro acesso.</p>
     <button id="previa-comprar" type="button">Voltar pra loja e pagar</button>
@@ -300,7 +300,7 @@ async function abrirLeitorBeta(d, previa = false) {
   };
   await Promise.all([trabalhador(), trabalhador(), trabalhador(), trabalhador()]);
   if (previa) {
-    $("validade-badge").textContent = "Prévia grátis — páginas 9 a 11 de 40";
+    $("validade-badge").textContent = "Prévia grátis — páginas 9 a 11 de 42";
   } else {
   const restante = Math.max(0, new Date(d.expira_em) - Date.now());
   const horas = Math.floor(restante / 3600000);
@@ -317,7 +317,7 @@ async function abrirLeitorBeta(d, previa = false) {
     s.onload = resolve; s.onerror = reject;
     document.head.appendChild(s);
   });
-  await import("./reader.js?v=digital11");
+  await import("./reader.js?v=digital12");
   gate.style.display = "none";
 }
 
